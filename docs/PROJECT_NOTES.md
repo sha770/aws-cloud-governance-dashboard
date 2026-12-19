@@ -124,5 +124,15 @@ They are embedded in the root README. Before teardown, also preserve sanitized A
 - **Why no database?** Avoid unnecessary infrastructure; snapshot handling sufficed for the demonstration, subject to restart verification.
 - **What did debugging demonstrate?** IAM evaluation, Terraform partial applies/taint, Lambda packaging, Vite proxy issues, and Git hygiene.
 
-## Personal/privacy note
-These notes can be committed publicly only after checking they contain no credentials, sensitive IDs, customer data, private URLs or confidential work information. Keep any sensitive personal debugging log in a private location instead.
+### IAM Credentials Cleanup
+
+After successfully destroying both Terraform stacks:
+
+1. Verify that all temporary AWS resources have been removed.
+2. Deactivate and delete the access keys associated with the temporary `cloudguard-terraform` IAM user.
+3. Delete the provisioning IAM user and any unused custom managed policies.
+4. Deactivate or remove the `cloudguard-dev` scanner credentials when scanning is no longer required.
+5. Remove obsolete local AWS profiles and Codespaces Secrets.
+6. Review AWS Billing and Cost Explorer for unexpected remaining charges.
+
+**Important:** Never delete provisioning credentials before Terraform cleanup is complete. Fresh least-privilege credentials will be required if the infrastructure is recreated later.

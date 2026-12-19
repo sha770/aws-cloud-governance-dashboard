@@ -239,3 +239,128 @@ Use `git status`, `git diff --cached --name-only`, and `git check-ignore` before
 - A saved dashboard snapshot can be stale; request a new scan.
 - Codespaces URLs, forwarded ports, AWS identities, and secrets may differ from the old environment.
 - Public deployment still requires a separately secured backend; deploying only React is insufficient for live AWS scanning.
+
+## Deleted Terraform IAM user Policy
+
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "AllowLambdaCodeSigningRead",
+			"Effect": "Allow",
+			"Action": [
+				"lambda:GetFunctionCodeSigningConfig"
+			],
+			"Resource": "arn:aws:lambda:ap-south-1:191228416287:function:cloudguard-governance-scanner"
+		},
+		{
+			"Sid": "CloudGuardLambdaManagement",
+			"Effect": "Allow",
+			"Action": [
+				"lambda:CreateFunction",
+				"lambda:GetFunction",
+				"lambda:GetFunctionConfiguration",
+				"lambda:UpdateFunctionCode",
+				"lambda:UpdateFunctionConfiguration",
+				"lambda:DeleteFunction",
+				"lambda:ListVersionsByFunction",
+				"lambda:TagResource",
+				"lambda:UntagResource",
+				"lambda:ListTags"
+			],
+			"Resource": "arn:aws:lambda:ap-south-1:191228416287:function:cloudguard-governance-scanner"
+		},
+		{
+			"Sid": "CloudGuardIAMRoleManagement",
+			"Effect": "Allow",
+			"Action": [
+				"iam:CreateRole",
+				"iam:GetRole",
+				"iam:DeleteRole",
+				"iam:TagRole",
+				"iam:UntagRole",
+				"iam:PutRolePolicy",
+				"iam:GetRolePolicy",
+				"iam:DeleteRolePolicy",
+				"iam:AttachRolePolicy",
+				"iam:DetachRolePolicy",
+				"iam:ListAttachedRolePolicies",
+				"iam:ListRolePolicies",
+				"iam:ListInstanceProfilesForRole",
+				"iam:PassRole"
+			],
+			"Resource": "arn:aws:iam::191228416287:role/cloudguard-lambda-execution-role"
+		},
+		{
+			"Sid": "CloudGuardLogGroupManagement",
+			"Effect": "Allow",
+			"Action": [
+				"logs:CreateLogGroup",
+				"logs:DescribeLogGroups",
+				"logs:PutRetentionPolicy",
+				"logs:DeleteLogGroup",
+				"logs:ListTagsForResource",
+				"logs:TagResource"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "DescribeTestInfrastructure",
+			"Effect": "Allow",
+			"Action": [
+				"ec2:DescribeVolumes",
+				"ec2:DescribeSecurityGroups",
+				"ec2:DescribeSecurityGroupRules",
+				"ec2:DescribeVpcs",
+				"ec2:DescribeSubnets",
+				"ec2:DescribeAvailabilityZones",
+				"ec2:DescribeTags",
+				"ec2:DescribeVpcAttribute",
+				"ec2:DescribeNetworkInterfaces"
+			],
+			"Resource": "*"
+		},
+		{
+			"Sid": "CreateTestInfrastructure",
+			"Effect": "Allow",
+			"Action": [
+				"ec2:CreateVolume",
+				"ec2:CreateSecurityGroup"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:RequestedRegion": "ap-south-1"
+				}
+			}
+		},
+		{
+			"Sid": "ManageTaggedTestInfrastructure",
+			"Effect": "Allow",
+			"Action": [
+				"ec2:DeleteVolume",
+				"ec2:DeleteSecurityGroup",
+				"ec2:AuthorizeSecurityGroupIngress",
+				"ec2:RevokeSecurityGroupIngress",
+				"ec2:RevokeSecurityGroupEgress"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:ResourceTag/Project": "cloudguard-test"
+				}
+			}
+		},
+		{
+			"Sid": "TagTestInfrastructure",
+			"Effect": "Allow",
+			"Action": "ec2:CreateTags",
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:RequestTag/Project": "cloudguard-test"
+				}
+			}
+		}
+	]
+}
