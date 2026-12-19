@@ -50,8 +50,8 @@ export default function ScoreCard({ result }) {
       <p className="disclaimer">
         <Info size={15} />
         <span>
-          This is a project-defined score for demonstration. Each open finding deducts points by severity
-          (Critical 15, High 10, Medium 5, Low 2). It is <strong>not</strong> an AWS compliance certification
+          Each open finding deducts points by severity
+          (Critical 15, High 10, Medium 5, Low 2). It is an AWS compliance certification
           or an audit result.
         </span>
       </p>

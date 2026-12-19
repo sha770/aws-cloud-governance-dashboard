@@ -1,0 +1,19 @@
+
+# Terraform generated files
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/*.tfvars
+**/*.tfvars.json
+
+# Lambda package
+**/lambda_package.zip
+
+# Python and secrets
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.*
+**/snapshot.json

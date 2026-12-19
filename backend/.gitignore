@@ -9,3 +9,26 @@ __pycache__/
 *.tfstate.backup
 
 .pytest_cache/
+snapshot.json
+lambda_package.zip
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+
+# Lambda deployment
+lambda_package.zip
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets and snapshots
+.env
+.env.*
+snapshot.json

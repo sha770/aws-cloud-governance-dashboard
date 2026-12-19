@@ -12,7 +12,7 @@ export default function Topbar({ title, subtitle, lastScan, refreshing, onRefres
         <span className="muted small">Last scan {timeAgo(lastScan)}</span>
         <button className="btn btn-primary" onClick={onRefresh} disabled={refreshing}>
           <RefreshCw size={16} className={refreshing ? 'spin' : ''} />
-          {refreshing ? 'Scanning…' : 'Refresh demo scan'}
+          {refreshing ? 'Scanning…' : 'Refresh AWS scan'}
         </button>
       </div>
     </header>

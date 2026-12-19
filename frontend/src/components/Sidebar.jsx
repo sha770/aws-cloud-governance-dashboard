@@ -28,7 +28,7 @@ export default function Sidebar({ page, onNavigate, account }) {
       </nav>
 
       <div className="sidebar-foot">
-        <span className="demo-pill">Demo data</span>
+        <span className="demo-pill">CloudGaurd</span>
         <div className="acct-name">{account.name}</div>
         <div className="acct-meta">{account.id} · {account.region}</div>
       </div>

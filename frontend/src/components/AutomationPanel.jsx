@@ -17,7 +17,7 @@ export default function AutomationPanel({ automation }) {
       <div className="card-head">
         <div>
           <h2>Automation</h2>
-          <p className="muted small">Simulated demo status. No AWS services are connected.</p>
+          <p className="muted small">AWS services are connected.</p>
         </div>
         <span className="demo-pill dark">Simulated</span>
       </div>

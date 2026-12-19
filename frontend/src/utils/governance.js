@@ -30,10 +30,17 @@ export function summarise(data) {
 const dateTime = new Intl.DateTimeFormat('en-GB', {
   day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
 });
-export const formatDateTime = (iso) => dateTime.format(new Date(iso));
+
+export const formatDateTime = (iso) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '-' : dateTime.format(d);
+};
+
 
 export function timeAgo(iso) {
-  const diff = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '-';
+  const diff = Math.round((t - Date.now()) / 60000);
   const abs = Math.abs(diff);
   const text = abs < 1 ? 'just now' : abs < 60 ? `${abs} min` : `${Math.round(abs / 60)} h`;
   if (abs < 1) return text;

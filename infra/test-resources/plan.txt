@@ -1,0 +1,66 @@
+data.aws_vpc.default: Reading...
+data.aws_availability_zones.available: Reading...
+data.aws_availability_zones.available: Read complete after 0s [id=ap-south-1]
+aws_ebs_volume.cloudguard_test: Refreshing state... [id=vol-0e29ef9ea918e921a]
+data.aws_vpc.default: Read complete after 0s [id=vpc-0865cc70351bb8129]
+aws_security_group.cloudguard_test: Refreshing state... [id=sg-0fdbcad6e703d2bc9]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # aws_security_group.cloudguard_test is tainted, so must be replaced
+-/+ resource "aws_security_group" "cloudguard_test" {
+      ~ arn                    = "arn:aws:ec2:ap-south-1:191228416287:security-group/sg-0fdbcad6e703d2bc9" -> (known after apply)
+      ~ egress                 = [
+          - {
+              - cidr_blocks      = [
+                  - "0.0.0.0/0",
+                ]
+              - from_port        = 0
+              - ipv6_cidr_blocks = []
+              - prefix_list_ids  = []
+              - protocol         = "-1"
+              - security_groups  = []
+              - self             = false
+              - to_port          = 0
+                # (1 unchanged attribute hidden)
+            },
+        ] -> (known after apply)
+      ~ id                     = "sg-0fdbcad6e703d2bc9" -> (known after apply)
+      ~ ingress                = [] -> (known after apply)
+      ~ name                   = "cloudguard-test-sg-20261219104012245100000001" -> (known after apply)
+      ~ owner_id               = "191228416287" -> (known after apply)
+        tags                   = {
+            "Name"    = "cloudguard-test-sg"
+            "Project" = "cloudguard-test"
+        }
+        # (5 unchanged attributes hidden)
+    }
+
+  # aws_security_group_rule.test_ssh will be created
+  + resource "aws_security_group_rule" "test_ssh" {
+      + cidr_blocks              = [
+          + "0.0.0.0/0",
+        ]
+      + description              = "Temporary CloudGuard SSH exposure test"
+      + from_port                = 22
+      + id                       = (known after apply)
+      + protocol                 = "tcp"
+      + security_group_id        = (known after apply)
+      + security_group_rule_id   = (known after apply)
+      + self                     = false
+      + source_security_group_id = (known after apply)
+      + to_port                  = 22
+      + type                     = "ingress"
+    }
+
+Plan: 2 to add, 0 to change, 1 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

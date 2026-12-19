@@ -26,7 +26,7 @@ export default function FindingsTable({ findings }) {
       <div className="card-head">
         <div>
           <h2>Governance findings</h2>
-          <p className="muted small">Showing {filtered.length} of {findings.length} checks · demo data</p>
+          <p className="muted small">Showing {filtered.length} of {findings.length} checks</p>
         </div>
         <div className="filters">
           <label className="search">

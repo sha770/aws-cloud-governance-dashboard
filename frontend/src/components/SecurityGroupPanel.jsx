@@ -17,7 +17,7 @@ export default function SecurityGroupPanel({ data }) {
       <div className="card-head">
         <div>
           <h2>Security group overview</h2>
-          <p className="muted small">Demo rule counts across 61 security groups</p>
+          <p className="muted small">Rule counts of security groups</p>
         </div>
       </div>
 
@@ -50,7 +50,7 @@ export default function SecurityGroupPanel({ data }) {
 
       <div className="table-scroll">
         <table className="table">
-          <caption className="table-caption">Sample rules (demo)</caption>
+          <caption className="table-caption">Rules</caption>
           <thead>
             <tr>
               <th>Security group</th>

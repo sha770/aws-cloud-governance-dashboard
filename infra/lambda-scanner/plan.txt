@@ -1,0 +1,60 @@
+aws_cloudwatch_log_group.scanner_logs: Refreshing state... [id=/aws/lambda/cloudguard-governance-scanner]
+data.aws_iam_policy_document.lambda_assume_role: Reading...
+data.aws_iam_policy_document.lambda_assume_role: Read complete after 0s [id=2690255455]
+aws_iam_role.cloudguard_lambda_role: Refreshing state... [id=cloudguard-lambda-execution-role]
+aws_iam_role_policy_attachment.basic_execution: Refreshing state... [id=cloudguard-lambda-execution-role-20261219112517462700000001]
+aws_iam_role_policy.governance_read: Refreshing state... [id=cloudguard-lambda-execution-role:cloudguard-governance-read]
+aws_lambda_function.scanner: Refreshing state... [id=cloudguard-governance-scanner]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # aws_lambda_function.scanner is tainted, so must be replaced
+-/+ resource "aws_lambda_function" "scanner" {
+      ~ architectures                  = [
+          - "x86_64",
+        ] -> (known after apply)
+      ~ arn                            = "arn:aws:lambda:ap-south-1:191228416287:function:cloudguard-governance-scanner" -> (known after apply)
+      ~ code_sha256                    = "ryUogIFnceOaLmBJs2dmIkvn08ZlB55ar05pDm0IkFE=" -> (known after apply)
+      ~ id                             = "cloudguard-governance-scanner" -> (known after apply)
+      ~ invoke_arn                     = "arn:aws:apigateway:ap-south-1:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-south-1:191228416287:function:cloudguard-governance-scanner/invocations" -> (known after apply)
+      ~ last_modified                  = "2026-12-19T11:25:30.113+0000" -> (known after apply)
+      - layers                         = [] -> null
+      ~ qualified_arn                  = "arn:aws:lambda:ap-south-1:191228416287:function:cloudguard-governance-scanner:$LATEST" -> (known after apply)
+      ~ qualified_invoke_arn           = "arn:aws:apigateway:ap-south-1:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-south-1:191228416287:function:cloudguard-governance-scanner:$LATEST/invocations" -> (known after apply)
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      ~ source_code_size               = 20388666 -> (known after apply)
+        tags                           = {
+            "Project" = "cloudguard-test"
+        }
+      ~ version                        = "$LATEST" -> (known after apply)
+        # (17 unchanged attributes hidden)
+
+      ~ ephemeral_storage (known after apply)
+      - ephemeral_storage {
+          - size = 512 -> null
+        }
+
+      ~ logging_config (known after apply)
+      - logging_config {
+          - log_format            = "Text" -> null
+          - log_group             = "/aws/lambda/cloudguard-governance-scanner" -> null
+            # (2 unchanged attributes hidden)
+        }
+
+      ~ tracing_config (known after apply)
+      - tracing_config {
+          - mode = "PassThrough" -> null
+        }
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
