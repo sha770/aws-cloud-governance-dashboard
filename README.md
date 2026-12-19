@@ -1,170 +1,163 @@
 # CloudGuard | AWS Cloud Governance Dashboard
 
-**An AWS governance portfolio project built with Python, Flask, boto3, React, Terraform, and AWS Lambda.**
+**AWS resource visibility, governance findings, and manual cloud scanning using Python, Flask, boto3, React, Terraform, and AWS Lambda.**
 
-CloudGuard provides a single dashboard for viewing AWS resource inventory, identifying selected governance risks, and reviewing actionable findings. It combines a manually refreshed web dashboard with a separately invokable serverless scanner.
+CloudGuard is a hands-on cloud engineering portfolio project that inventories AWS resources, evaluates selected operational and security risks, and displays findings in a React dashboard. A separate AWS Lambda function can run the shared Python scanner manually without starting the website.
 
-> **Project status:** Core scanner, dashboard integration, Terraform test infrastructure, and manual Lambda execution have been implemented. Final end-to-end regression testing, public hosting, and cleanup are separate finishing steps. This is a portfolio demonstration, not a production security or compliance certification tool.
+> **Status:** Core dashboard, API, governance checks, Terraform test fixtures, and manual Lambda execution implemented. Final regression checks, cleanup, and public deployment remain to be completed. CloudGuard is a demonstration project, not a production compliance assessment.
 
-## Why I built this
+## Dashboard preview
 
-Cloud teams need visibility into unused resources, potentially risky network configurations, and gaps in operational monitoring. CloudGuard demonstrates how AWS APIs can be used to turn infrastructure inventory into a focused governance review without introducing a large management platform.
+![CloudGuard dashboard overview](docs/Screenshots/01-dashboard-overview.png)
 
-## Features
+### More dashboard views
 
-### AWS resource inventory
+**Resource summary**
 
-Collects and summarizes eight AWS resource categories:
+![AWS resource summary](docs/Screenshots/Summary.png)
 
-- Amazon EC2 instances
-- Amazon VPCs
-- Amazon EBS volumes
-- Amazon S3 buckets
-- Amazon EC2 security groups
+**Governance findings**
+
+![Governance findings](docs/Screenshots/Governance_findings.png)
+
+**Governance score**
+
+![Governance score](docs/Screenshots/Governance_score.png)
+
+**Security group overview**
+
+![Security group analysis](docs/Screenshots/Security_group_Overview.png)
+
+> Screenshots document the development/demo environment. Any remaining demo labels or simulated automation indicators in the captured UI should not be interpreted as proof of live Lambda telemetry or scheduled scanning. The backend scanner and manual Lambda invocation are separate implementations.
+
+## Project purpose
+
+Cloud teams need a practical way to spot unused resources, exposed network rules, and missing monitoring. CloudGuard demonstrates a focused governance workflow: **discover → evaluate → report → review**. It does not automatically change or remediate AWS resources.
+
+## What CloudGuard does
+
+### Resource inventory
+
+The scanner collects counts for eight AWS resource categories:
+
+- EC2 instances
+- VPCs
+- EBS volumes
+- S3 buckets
+- Security groups
 - Application Load Balancers
-- Amazon Route 53 hosted zones
-- AWS Lambda functions
+- Route 53 hosted zones
+- Lambda functions
 
-### Governance findings
+### Governance checks
 
-Implements six project-defined checks:
+| Check | What it flags |
+| --- | --- |
+| Stopped EC2 instances | Instances in the stopped state |
+| Unattached EBS volumes | Volumes not attached to an instance |
+| Public S3/configuration findings | Selected bucket public-access or configuration concerns |
+| Unused security groups | Security groups considered unused by project rules |
+| EC2 without CloudWatch alarms | Instances without matching monitoring alarms under project logic |
+| Orphaned Elastic IPs | Unassociated allocated Elastic IP addresses |
 
-1. **Stopped EC2 instances** — visibility into potentially idle compute.
-2. **Unattached EBS volumes** — identifies storage not attached to an instance.
-3. **S3 public-access/configuration findings** — highlights selected bucket exposure or configuration gaps.
-4. **Unused security groups** — identifies groups without current attachments under the project's check logic.
-5. **EC2 instances without CloudWatch alarms** — surfaces monitoring coverage gaps.
-6. **Unassociated Elastic IPs** — highlights allocated addresses not associated with a resource.
+CloudGuard also analyzes security-group ingress/egress rules, internet exposure, and SSH/RDP access. Findings are presented with recommendations and contribute to a **project-defined governance score**. The score is not an official AWS compliance or audit rating.
 
-CloudGuard also analyzes security-group rules, including inbound/outbound rule counts, internet exposure, and SSH/RDP exposure. Findings are presented with recommendations and contribute to a **project-defined governance score**. The score is an illustrative indicator, not an AWS Security Hub or regulatory compliance score.
+### Dashboard and API
 
-### Scanning and dashboard behavior
+- React/Vite frontend with charts, inventory, findings, and governance views
+- Flask backend using boto3 to query AWS APIs
+- `GET /api/dashboard` to retrieve the current dashboard snapshot
+- `POST /api/scan` to initiate a manual scan
+- Snapshot handling to reuse available results; persistence after backend restart still requires final verification
+- Existing frontend data contract preserved during backend integration
 
-- Flask REST API exposes `GET /api/dashboard` for the current dashboard snapshot.
-- `POST /api/scan` starts a manual AWS scan.
-- The React/Vite frontend consumes the Flask API and displays inventory, findings, charts, and governance indicators.
-- The implementation includes snapshot handling to reduce unnecessary scans; persistence across backend restarts remains a final verification item.
-- The UI is designed to show real API data rather than briefly presenting demo inventory during loading.
+### Terraform and Lambda
 
-### Terraform and serverless demonstration
+- Terraform test fixtures: a temporary unattached EBS volume and unused security group with an intentionally open SSH rule (`0.0.0.0/0`) for detection testing
+- Separate Terraform configuration for Lambda, IAM execution role/policies, and CloudWatch log group
+- Manually invoked Lambda scanner reusing the Python scanning logic
+- Separate IAM identities for read-only scanning and temporary Terraform provisioning
+- No EventBridge schedule, Lambda-to-Flask integration, or automatic remediation
 
-- Terraform provisions **temporary test fixtures**: an unattached EBS volume and a security group with a deliberately open SSH ingress rule for governance detection.
-- A separate Terraform configuration provisions a **manual AWS Lambda governance scanner**, its execution IAM role/policies, and CloudWatch logging resources.
-- The Lambda handler reuses the Python governance scanner and can be invoked independently of the website.
-- No EventBridge schedule or automatic remediation is included in the current project scope.
-- Test fixtures and the demonstration Lambda are intended to be destroyed after evidence is captured.
-
-> **Security note:** The open SSH rule exists only as a temporary, isolated test finding. Do not attach that security group to a live instance. Remove all test resources after the demonstration.
+**Safety:** The open SSH rule is a temporary isolated demonstration fixture and must not be attached to a live workload. Test resources and demonstration Lambda should be destroyed after evidence is captured.
 
 ## Architecture
 
-**Interactive dashboard path**
+**Dashboard scan:** React UI → Flask REST API → Python/boto3 scanner → AWS APIs → Dashboard snapshot
 
-`React / Vite UI → Flask REST API → Python scanner (boto3) → AWS APIs`
+**Independent serverless scan:** Manual Lambda invocation → `lambda_handler.py` → Shared Python scanner → AWS APIs → Lambda response / CloudWatch Logs
 
-**Independent manual scan path**
+**Infrastructure:** Terraform → Temporary EBS/security-group fixtures and separate Lambda infrastructure
 
-`AWS Lambda test invocation → Lambda handler → Shared Python scanner (boto3) → AWS APIs → Lambda response / CloudWatch Logs`
-
-**Infrastructure-as-code path**
-
-`Terraform → Temporary governance test resources + Lambda execution infrastructure`
-
-The Flask application and Lambda function are separate entry points to the scanner. Lambda is **not** triggered by Flask, and there is **no scheduled EventBridge scan** in this version.
+Lambda is not called by the Flask application. The dashboard's manual Refresh uses the Flask API, while Lambda is invoked independently from the AWS Console.
 
 ## Technology stack
 
-| Layer | Technologies | Purpose |
-| --- | --- | --- |
-| Frontend | React, Vite, Recharts | Dashboard and visualizations |
-| Backend | Python, Flask | REST API and scan orchestration |
-| AWS integration | boto3 | Read-only AWS inventory and governance checks |
-| Serverless | AWS Lambda | Independent, manual scan execution |
-| Infrastructure | Terraform | Reproducible temporary resources and Lambda setup |
-| IAM | AWS IAM | Separate scanner and provisioning permissions |
-| Logging | Amazon CloudWatch Logs | Lambda execution troubleshooting |
-| Development | GitHub Codespaces, Git | Development and version control |
+| Area | Technology |
+| --- | --- |
+| UI | React, Vite, Recharts |
+| API | Python, Flask |
+| AWS inventory and checks | boto3 |
+| Serverless execution | AWS Lambda |
+| Infrastructure as code | Terraform |
+| Access control | AWS IAM |
+| Logs | Amazon CloudWatch Logs |
+| Development | GitHub Codespaces, Git |
 
-## Repository organization
+## Project structure
 
-Key paths in this repository:
+- `frontend/`: React dashboard and API integration
+- `backend/cloudguard/`: AWS inventory, checks, security-group analysis, scanning services
+- `backend/lambda_handler.py`: independent Lambda entry point
+- `infra/test-resources/`: temporary governance test infrastructure
+- `infra/lambda-scanner/`: Lambda infrastructure configuration
+- [`docs/README.md`](docs/README.md): technical implementation notes, evidence index, testing, and cleanup reference
+- `docs/Screenshots/`: project screenshots
 
-- `frontend/` — existing React dashboard and API integration
-- `backend/cloudguard/` — inventory collection, checks, analysis, and scan services
-- `backend/lambda_handler.py` — Lambda entry point
-- `infra/test-resources/` — temporary AWS governance test fixtures
-- `infra/lambda-scanner/` — manual Lambda deployment configuration
-- `docs/` — evidence screenshots and supporting project documentation (add during final documentation)
+## Running locally
 
-## API overview
+This project was developed in GitHub Codespaces using Linux Bash.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/api/dashboard` | Return the available dashboard snapshot |
-| `POST` | `/api/scan` | Run a fresh governance scan |
+1. Configure a least-privilege AWS read-only scanning identity using secure local credentials or Codespaces Secrets. Do not commit secrets.
+2. Configure the intended AWS region; the demonstrated environment used `ap-south-1`.
+3. From `backend/`, activate the existing Python virtual environment, install the dependencies in `requirements.txt`, and run the repository's Flask entry point.
+4. From `frontend/`, install npm dependencies if needed and run `npm run dev`.
+5. Open the forwarded Vite URL and use Refresh to request a scan.
 
-The backend follows the existing frontend's expected response contract rather than redesigning the frontend around new API structures.
-
-## Local development
-
-The project was developed in **GitHub Codespaces (Linux Bash)**. Use the dependency files and entry points present in your checked-out repository.
-
-1. Configure AWS credentials for a **read-only scanning identity** through secure local configuration or Codespaces Secrets. Never commit access keys.
-2. Set the intended AWS region, for example `ap-south-1` for the demonstrated environment.
-3. Install backend dependencies in a Python virtual environment and start the Flask application using the repository's existing backend entry point.
-4. In a separate terminal, install frontend dependencies and run `npm run dev` from `frontend/`.
-5. Open the forwarded Vite port, load the dashboard, and use Refresh to request a fresh scan.
-
-**Access control:** The scanner identity should have only the AWS read permissions required for its inventory/checks. A separate, temporary provisioning identity is used for Terraform. Terraform deployment is optional for running the local dashboard.
+Terraform deployment is not required simply to run the Flask/React application. For the test fixtures and Lambda deployment procedure, see [technical documentation](docs/README.md).
 
 ## Evidence and demo
 
-Screenshots captured before Terraform cleanup will be stored in `docs/screenshots/`:
+The five dashboard screenshots above are embedded directly in this README, so viewers do not need to open the screenshots folder.
 
-1. `01-dashboard-overview.png` — inventory and governance summary
-2. `02-governance-findings.png` — findings and recommendations
-3. `03-security-group-analysis.png` — internet-facing SSH risk
-4. `04-scan-refresh.png` — successful manual dashboard refresh
-5. `05-terraform-resources.png` — temporary infrastructure in AWS
-6. `06-terraform-plan.png` — Terraform-managed infrastructure evidence
-7. `07-lambda-success.png` — successful manual Lambda test and summary
-8. `08-cloudwatch-logs.png` — Lambda execution logs
+A short recorded demo can be linked here after recording and uploading. It is optional; the screenshots and source code already provide a browsable project overview.
 
-Add images to this section after capturing and reviewing them. A short demo video can be linked here later; it is not required to understand the project.
+## Implementation and verification status
 
-## Validation checklist
+| Item | Status |
+| --- | --- |
+| Eight AWS inventory categories | Implemented |
+| Six governance checks and recommendations | Implemented |
+| Security-group analysis and governance score | Implemented |
+| Flask APIs and React integration | Implemented |
+| Terraform test fixtures | Created and tested |
+| Terraform-managed manual Lambda | Deployed and manually tested |
+| Dashboard screenshot evidence | Captured |
+| Snapshot persistence after restart | Final verification pending |
+| Full UI regression and removal of residual demo labels | Final verification pending |
+| Demo video and supporting AWS evidence | Optional / pending |
+| Terraform teardown and IAM cleanup | Pending |
+| Public website hosting | Pending |
 
-- [x] Implement eight inventory categories and six governance checks
-- [x] Connect React dashboard to Flask API
-- [x] Implement manual API scanning and security-group analysis
-- [x] Provision Terraform governance test fixtures
-- [x] Deploy and manually test the Lambda scanner
-- [ ] Verify saved snapshot behavior after a backend restart
-- [ ] Complete final dashboard, finding, score, and refresh regression tests
-- [ ] Capture sanitized AWS Console and dashboard screenshots
-- [ ] Verify CloudWatch evidence and record demo if desired
-- [ ] Destroy temporary Terraform resources and remove provisioning credentials
-- [ ] Deploy and verify a public website, if a suitable hosting configuration is selected
+## Scope and limitations
 
-## Limitations and design decisions
+CloudGuard implements selected project rules, not a full AWS security posture management platform. It has no automatic remediation, database, authentication layer, EventBridge schedule, Docker deployment, or Kubernetes components. Results depend on configured AWS account/region visibility and granted IAM permissions.
 
-- **Scope:** Selected governance checks, not comprehensive AWS security coverage.
-- **Score:** Project-defined; not an official compliance rating.
-- **Scan model:** Manual API scans and manual Lambda invocations. No scheduled EventBridge trigger.
-- **AWS access:** Results depend on granted IAM permissions and the scanner's configured account/region behavior.
-- **Operations:** No automatic remediation, database, authentication system, Kubernetes, or Docker deployment is included.
-- **Public hosting:** A deployed React frontend alone cannot perform live AWS scans; the Flask backend must also be securely hosted and connected. Any public deployment must avoid exposing privileged scan actions or AWS credentials.
-- **Demo fixtures:** Intentionally insecure test settings are temporary and should be removed after recording evidence.
+A public React deployment alone will not provide live scanning: a securely hosted backend and appropriate API protections would be required. Do not expose an unrestricted AWS scan endpoint or cloud credentials on the public internet.
 
-## What this project demonstrates
+## Skills demonstrated
 
-- Translating AWS operational concerns into practical governance checks
-- Using boto3 and Python to inspect cloud resources
-- Designing Flask APIs around an existing frontend contract
-- Separating read-only scanning permissions from Terraform provisioning permissions
-- Packaging a shared Python scanner for AWS Lambda
-- Managing reproducible infrastructure with Terraform
-- Diagnosing real IAM, Terraform state, and Lambda dependency errors
+AWS operations and governance · Python automation · boto3 · Flask APIs · Terraform · IAM least privilege · AWS Lambda packaging and troubleshooting · CloudWatch Logs · Git/GitHub workflows
 
 ## Author
 
@@ -173,4 +166,4 @@ Cloud & Infrastructure Engineer | AWS • Python • Cloud Governance • Automa
 
 ---
 
-*CloudGuard is an independent portfolio project. AWS resources shown in screenshots are demonstration resources, not production workloads.*
+*Independent portfolio project using temporary demonstration resources, not production workloads.*
